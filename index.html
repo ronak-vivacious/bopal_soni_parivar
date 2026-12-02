@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>શ્રી બોપલ સોની સમાજ – નોંધણી</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;700&family=Noto+Serif+Gujarati:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FFFBF0;--paper:#fff;--gold:#B8862B;--gold-soft:#EBDCAE;--maroon:#7B1E2E;--ink:#2B2118;--mute:#6B5E50;--err:#B3261E;--r:14px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.7 "Noto Sans Gujarati",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+svg.fl{width:28px;height:28px;flex:none}
+header{text-align:center;padding:28px 8px 8px;border-bottom:2px solid var(--gold-soft);margin-bottom:20px}
+.orn{display:flex;justify-content:center;gap:10px;margin-bottom:6px}
+h1{font:700 clamp(22px,5vw,32px)/1.4 "Noto Serif Gujarati",serif;color:var(--maroon);margin:0 0 12px}
+header p{margin:8px 0;color:var(--mute)}
+.invite{color:var(--ink)}
+.note{background:#FFF3D6;border-left:4px solid var(--gold);padding:8px 12px;border-radius:6px;text-align:left;font-size:15px}
+.sign{font-weight:700;color:var(--maroon);margin:12px 0 16px!important}
+.card{background:var(--paper);border:1px solid var(--gold-soft);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:0 1px 0 var(--gold-soft)}
+.sec{display:flex;align-items:center;gap:10px;font:700 19px/1.4 "Noto Serif Gujarati",serif;color:var(--maroon);margin:26px 0 12px}
+.sec svg{width:22px;height:22px}
+.f{margin-bottom:14px}
+.f:last-child{margin-bottom:0}
+label span{display:block;font-weight:500;margin-bottom:4px}
+label b{color:var(--err)}
+input,select,textarea{width:100%;font:inherit;color:inherit;padding:12px 14px;min-height:48px;border:1.5px solid #D9CBA3;border-radius:10px;background:#fff;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:96px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,134,43,.25)}
+.invalid{border-color:var(--err)!important;background:#FFF6F5}
+.err{color:var(--err);font-size:14px;margin:4px 0 0;min-height:0}
+.err:empty{display:none}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.mh h3{margin:0;font-size:17px;color:var(--maroon)}
+.member{animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:12px;padding:0 20px;border:1.5px solid var(--gold);background:#fff;color:var(--maroon);font-weight:700;transition:background .15s,transform .1s}
+button:hover{background:#FFF3D6}
+button:active{transform:scale(.98)}
+button:focus-visible,dialog button:focus-visible{outline:3px solid var(--maroon);outline-offset:2px}
+button:disabled{opacity:.6;cursor:not-allowed}
+.rm{min-height:40px;padding:0 12px;font-size:14px;color:var(--err);border-color:#E6B8B4}
+.add{width:100%;border-style:dashed;margin-bottom:6px}
+.count{text-align:center;color:var(--mute);margin:10px 0 0;font-weight:500}
+.empty{text-align:center;color:var(--mute);margin:0 0 12px}
+.actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.primary{flex:1 1 220px;background:var(--maroon);border-color:var(--maroon);color:#fff;font-size:18px}
+.primary:hover{background:#611724}
+.ghost{flex:0 1 auto}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.priv{font-size:14px;color:var(--mute);text-align:center;margin-top:18px}
+footer{text-align:center;color:var(--maroon);font-weight:700;margin-top:26px}
+#done{text-align:center;padding:12px 0}
+#done h2{font:700 30px "Noto Serif Gujarati",serif;color:var(--maroon);margin:6px 0}
+.sum{display:grid;gap:10px;margin:20px 0;text-align:left}
+.sum div{display:flex;justify-content:space-between;gap:12px;background:#FFF8E5;border:1px solid var(--gold-soft);border-radius:10px;padding:10px 14px}
+.sum strong{color:var(--maroon);word-break:break-word;text-align:right}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);max-width:92vw;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:var(--err)}
+dialog{border:none;border-radius:var(--r);padding:22px;max-width:92vw;width:380px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(43,33,24,.45)}
+dialog .actions{margin-top:16px}
+dialog button{flex:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fl" viewBox="0 0 40 40"><g fill="#F6E7B8" stroke="#B8862B" stroke-width="1.2"><ellipse cx="20" cy="9" rx="5" ry="8"/><ellipse cx="20" cy="9" rx="5" ry="8" transform="rotate(72 20 20)"/><ellipse cx="20" cy="9" rx="5" ry="8" transform="rotate(144 20 20)"/><ellipse cx="20" cy="9" rx="5" ry="8" transform="rotate(216 20 20)"/><ellipse cx="20" cy="9" rx="5" ry="8" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#B8862B"/></symbol></svg>
+
+<div class="wrap">
+<header>
+  <div class="orn" aria-hidden="true"><svg class="fl"><use href="#fl"/></svg><svg class="fl"><use href="#fl"/></svg><svg class="fl"><use href="#fl"/></svg></div>
+  <h1>🌸 શ્રી બોપલ સોની પરિવાર – નવા સભ્યોની નોંધણી 🌸</h1>
+  <p class="invite">બોપલ તથા આસપાસના વિસ્તારોમાં વસતા તમામ સોની પરિવારજનોને શ્રી બોપલ સોની સમાજ સાથે જોડાવા હાર્દિક આમંત્રણ છે.</p>
+  <p>આપણા સમાજની એકતા, પરસ્પર ઓળખાણ, સહકાર અને સામાજિક પ્રવૃત્તિઓને વધુ મજબૂત બનાવવા માટે નવા સભ્યોની નોંધણી કરવામાં આવી રહી છે.</p>
+  <p>આપની વિગતો નીચેના ફોર્મમાં ભરીને સમાજ સાથે જોડાઓ અને સમાજના વિવિધ કાર્યક્રમો તથા પ્રવૃત્તિઓમાં સહભાગી બનો.</p>
+  <p class="sign">🤝 આવો, સાથે મળીને સમાજની એકતા અને વિકાસને નવી ઊંચાઈએ લઈ જઈએ!</p>
+  <p class="note"><b>નોંધ:</b> કૃપા કરીને ફોર્મમાં સાચી અને સંપૂર્ણ માહિતી ભરો.</p>
+</header>
+
+<main>
+<div id="formWrap">
+<form id="form" novalidate>
+  <h2 class="sec"><svg class="fl"><use href="#fl"/></svg>A. પરિવારના મુખ્ય સભ્યની વિગતો</h2>
+  <div class="card">
+    <div class="f"><label><span>પરિવારના મુખ્ય સભ્યનું નામ <b>*</b></span><input id="mainName" autocomplete="name" maxlength="100"></label><p class="err" role="alert"></p></div>
+    <div class="f"><label><span>મુખ્ય સભ્યનું મોબાઇલ નંબર <b>*</b></span><input id="mainMobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="10 અંકનો મોબાઇલ નંબર"></label><p class="err" role="alert"></p></div>
+    <div class="f"><label><span>પરિવારનું સંપૂર્ણ સરનામું <b>*</b></span><textarea id="address" maxlength="500" placeholder="ઘર નંબર, સોસાયટીનું નામ, વિસ્તાર, શહેર અને પિનકોડ દાખલ કરો."></textarea></label><p class="err" role="alert"></p></div>
+  </div>
+
+  <h2 class="sec"><svg class="fl"><use href="#fl"/></svg>B. પરિવારના અન્ય સભ્યોની વિગતો</h2>
+  <div id="members"></div>
+  <p class="empty" id="empty" hidden>હજી કોઈ સભ્ય ઉમેર્યા નથી.</p>
+  <button type="button" class="add" id="add">+ અન્ય સભ્ય ઉમેરો</button>
+  <p class="count" id="count" aria-live="polite"></p>
+
+  <div class="actions">
+    <button type="submit" class="primary" id="submit">નોંધણી સબમિટ કરો</button>
+    <button type="button" class="ghost" id="clear">ફોર્મ સાફ કરો</button>
+  </div>
+  <p class="priv">🔒 આપની વ્યક્તિગત માહિતીનો ઉપયોગ માત્ર શ્રી બોપલ સોની સમાજની સભ્ય નોંધણી અને સામાજિક પ્રવૃત્તિઓ માટે કરવામાં આવશે.</p>
+</form>
+</div>
+
+<section id="done" class="card" hidden aria-live="polite">
+  <div class="orn" aria-hidden="true"><svg class="fl"><use href="#fl"/></svg><svg class="fl"><use href="#fl"/></svg><svg class="fl"><use href="#fl"/></svg></div>
+  <h2>🎉 અભિનંદન!</h2>
+  <p>આપની નોંધણી સફળતાપૂર્વક પૂર્ણ થઈ છે.</p>
+  <p>શ્રી બોપલ સોની સમાજ સાથે જોડાવા બદલ આપનો હાર્દિક આભાર!</p>
+  <div class="sum">
+    <div><span>નોંધણી નંબર</span><strong id="dId"></strong></div>
+    <div><span>મુખ્ય સભ્યનું નામ</span><strong id="dName"></strong></div>
+    <div><span>નોંધાયેલ કુલ સભ્યો</span><strong id="dCount"></strong></div>
+  </div>
+  <button type="button" class="primary" id="again" style="width:100%">નવી નોંધણી કરો</button>
+</section>
+</main>
+<footer>🌺 શ્રી બોપલ સોની સમાજ – કારોબારી મંડળ</footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg">
+  <p style="margin:0;font-weight:500">શું આપ દાખલ કરેલી તમામ માહિતી સાફ કરવા માંગો છો?</p>
+  <div class="actions"><button type="button" id="dNo">રદ કરો</button><button type="button" id="dYes" class="primary" style="font-size:16px">હા, સાફ કરો</button></div>
+</dialog>
+
+<script>
+/* ====== CONFIG: paste your Apps Script Web App URL (ends with /exec) ====== */
+const API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+/* ========================================================================= */
+
+const RELS = ['પતિ','પત્ની','પુત્ર','પુત્રી','પિતા','માતા','ભાઈ','બહેન','દાદા','દાદી','કાકા','કાકી','મામા','મામી','અન્ય'];
+const OTHER = 'અન્ય';
+const M = {
+  mainName: 'કૃપા કરીને પરિવારના મુખ્ય સભ્યનું નામ દાખલ કરો.',
+  mobile: 'કૃપા કરીને યોગ્ય 10 અંકનો મોબાઇલ નંબર દાખલ કરો.',
+  address: 'કૃપા કરીને પરિવારનું સંપૂર્ણ સરનામું દાખલ કરો.',
+  name: 'કૃપા કરીને સભ્યનું નામ દાખલ કરો.',
+  rel: 'કૃપા કરીને સંબંધ પસંદ કરો.',
+  relOther: 'કૃપા કરીને સંબંધની વિગતો લખો.',
+  dupSame: 'આ મોબાઇલ નંબર આ જ નોંધણીમાં એક કરતાં વધુ વાર લખાયેલ છે.',
+  fix: 'કૃપા કરીને લાલ રંગે દર્શાવેલ ભૂલો સુધારો.',
+  net: 'ઇન્ટરનેટ અથવા સર્વર સમસ્યાને કારણે નોંધણી થઈ શકી નથી. આપની માહિતી ફોર્મમાં સુરક્ષિત છે, કૃપા કરીને ફરી પ્રયાસ કરો.',
+  cfg: 'વેબસાઇટનું API સરનામું સેટ કરેલ નથી (index.html માં API_URL).'
+};
+const $ = s => document.querySelector(s);
+const membersEl = $('#members');
+let busy = false, sid = uid();
+
+function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+function hash(s){ let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function norm(v){
+  let s = String(v || '').replace(/[\s\-().]/g, '');
+  if (/^\+91/.test(s)) s = s.slice(3);
+  else if (/^91\d{10}$/.test(s)) s = s.slice(2);
+  else if (/^0\d{10}$/.test(s)) s = s.slice(1);
+  return s;
+}
+const okMobile = n => /^[6-9]\d{9}$/.test(n);
+const squash = s => String(s || '').replace(/\s+/g, ' ').trim();
+
+function toast(msg, bad){
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 4500);
+}
+function setErr(el, msg){
+  el.classList.add('invalid'); el.setAttribute('aria-invalid', 'true');
+  const p = el.closest('.f').querySelector('.err'); p.textContent = msg;
+}
+function clrErr(el){
+  el.classList.remove('invalid'); el.removeAttribute('aria-invalid');
+  const p = el.closest('.f'); if (p) p.querySelector('.err').textContent = '';
+}
+function clrAll(){ document.querySelectorAll('.invalid').forEach(clrErr); }
+
+function addMember(){
+  const c = document.createElement('section');
+  c.className = 'card member';
+  c.innerHTML = `
+  <div class="mh"><h3></h3><button type="button" class="rm">✕ સભ્ય કાઢી નાખો</button></div>
+  <div class="f"><label><span>સભ્યનું નામ <b>*</b></span><input data-f="name" maxlength="100" autocomplete="off"></label><p class="err" role="alert"></p></div>
+  <div class="f"><label><span>મુખ્ય સભ્ય સાથેનો સંબંધ <b>*</b></span><select data-f="rel"><option value="">— સંબંધ પસંદ કરો —</option>${RELS.map(r => `<option>${r}</option>`).join('')}</select></label><p class="err" role="alert"></p></div>
+  <div class="f" data-o hidden><label><span>સંબંધની વિગતો લખો <b>*</b></span><input data-f="relOther" maxlength="100" placeholder="સંબંધની વિગતો લખો" autocomplete="off"></label><p class="err" role="alert"></p></div>
+  <div class="f"><label><span>મોબાઇલ નંબર (વૈકલ્પિક)</span><input data-f="mobile" type="tel" inputmode="numeric" maxlength="16" autocomplete="off"></label><p class="err" role="alert"></p></div>`;
+  membersEl.appendChild(c);
+  refresh();
+  return c;
+}
+function cards(){ return [...membersEl.children]; }
+function val(c, f){ return c.querySelector(`[data-f="${f}"]`); }
+function refresh(){
+  cards().forEach((c, i) => c.querySelector('h3').textContent = 'સભ્ય ' + (i + 1));
+  $('#empty').hidden = cards().length > 0;
+  const n = cards().filter(isFilled).length;
+  $('#count').textContent = `કુલ સભ્યો: ${n + 1} (મુખ્ય સભ્ય સહિત) • અન્ય સભ્યો: ${n}`;
+}
+function isFilled(c){
+  const rel = val(c, 'rel').value;
+  return !!(squash(val(c, 'name').value) || rel || squash(val(c, 'mobile').value) || (rel === OTHER && squash(val(c, 'relOther').value)));
+}
+
+membersEl.addEventListener('click', e => {
+  const b = e.target.closest('.rm'); if (!b) return;
+  b.closest('.member').remove(); refresh();
+});
+membersEl.addEventListener('change', e => {
+  if (e.target.dataset.f !== 'rel') return;
+  const c = e.target.closest('.member'), o = c.querySelector('[data-o]');
+  o.hidden = e.target.value !== OTHER;
+  if (o.hidden) { val(c, 'relOther').value = ''; clrErr(val(c, 'relOther')); }
+});
+$('#form').addEventListener('input', e => { if (e.target.classList.contains('invalid')) clrErr(e.target); refresh(); });
+$('#form').addEventListener('change', e => { if (e.target.classList.contains('invalid')) clrErr(e.target); });
+$('#add').onclick = () => addMember().querySelector('input').focus();
+
+function collect(){
+  const members = [];
+  cards().forEach((c, idx) => {
+    if (!isFilled(c)) return;
+    const rel = val(c, 'rel').value;
+    members.push({ idx, name: squash(val(c, 'name').value), rel,
+      relOther: rel === OTHER ? squash(val(c, 'relOther').value) : '', mobile: norm(val(c, 'mobile').value) });
+  });
+  return { mainName: squash($('#mainName').value), mainMobile: norm($('#mainMobile').value),
+    address: $('#address').value.replace(/[ \t]+/g, ' ').trim(), members };
+}
+
+function validate(){
+  const d = collect(), errs = [], seen = {};
+  if (!d.mainName) errs.push([$('#mainName'), M.mainName]);
+  if (!okMobile(d.mainMobile)) errs.push([$('#mainMobile'), M.mobile]); else seen[d.mainMobile] = 1;
+  if (!d.address) errs.push([$('#address'), M.address]);
+  const cs = cards();
+  d.members.forEach(m => {
+    const c = cs[m.idx];
+    if (!m.name) errs.push([val(c, 'name'), M.name]);
+    if (!m.rel) errs.push([val(c, 'rel'), M.rel]);
+    else if (m.rel === OTHER && !m.relOther) errs.push([val(c, 'relOther'), M.relOther]);
+    if (m.mobile) {
+      if (!okMobile(m.mobile)) errs.push([val(c, 'mobile'), M.mobile]);
+      else if (seen[m.mobile]) errs.push([val(c, 'mobile'), M.dupSame]);
+      else seen[m.mobile] = 1;
+    }
+  });
+  return { d, errs };
+}
+
+function show(errs){
+  errs.forEach(([el, msg]) => setErr(el, msg));
+  const first = errs.map(e => e[0]).sort((a, b) => a.compareDocumentPosition(b) & 2 ? 1 : -1)[0];
+  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus({ preventScroll: true }); }
+}
+function elFor(field){
+  if (field === 'mainName' || field === 'mainMobile' || field === 'address') return $('#' + field);
+  const m = /^m(\d+)\.(\w+)$/.exec(field);
+  const c = m && cards()[+m[1]];
+  return c ? val(c, m[2]) : null;
+}
+function setBusy(b){
+  busy = b; const s = $('#submit'); s.disabled = b; $('#clear').disabled = b; $('#add').disabled = b;
+  s.innerHTML = b ? '<span class="spin"></span>સબમિટ થઈ રહ્યું છે…' : 'નોંધણી સબમિટ કરો';
+}
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy) return;
+  clrAll();
+  const { d, errs } = validate();
+  if (errs.length) { show(errs); toast(M.fix, true); return; }
+  if (!/^https:\/\//.test(API_URL)) { toast(M.cfg, true); return; }
+  setBusy(true);
+  const body = JSON.stringify({ ...d, submissionId: sid + '-' + hash(JSON.stringify(d)) });
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, signal: ctl.signal });
+    const j = await r.json();
+    if (j.ok) return success(j);
+    const mapped = (j.errors || []).map(x => [elFor(x.field), x.message]).filter(x => x[0]);
+    if (mapped.length) show(mapped);
+    toast(mapped.length ? M.fix : (j.message || M.net), true);
+  } catch (err) {
+    toast(M.net, true);
+  } finally { clearTimeout(t); setBusy(false); }
+});
+
+function success(j){
+  $('#dId').textContent = j.registrationId;
+  $('#dName').textContent = j.mainName;
+  $('#dCount').textContent = j.memberCount;
+  $('#formWrap').hidden = true; $('#done').hidden = false;
+  resetForm(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('નોંધણી સફળ રહી. આભાર!');
+}
+function resetForm(){
+  $('#form').reset(); membersEl.innerHTML = ''; clrAll();
+  addMember(); addMember(); sid = uid(); refresh();
+}
+$('#again').onclick = () => { $('#done').hidden = true; $('#formWrap').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' }); $('#mainName').focus(); };
+$('#clear').onclick = () => $('#dlg').showModal();
+$('#dNo').onclick = () => $('#dlg').close();
+$('#dYes').onclick = () => { $('#dlg').close(); resetForm(); toast('ફોર્મ સાફ થયું.'); };
+
+addMember(); addMember();
+</script>
+</body>
+</html>
