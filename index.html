@@ -92,7 +92,7 @@ dialog button{flex:1}
     <h2 class="sec"><i>A</i>પરિવારના મુખ્ય સભ્યની વિગતો</h2>
     <div class="f"><label><span>પરિવારના મુખ્ય સભ્યનું પૂરું નામ <b>*</b></span><input id="mainName" autocomplete="name" maxlength="100" placeholder="પ્રથમ નામ + પિતાનું/પતિનું નામ + અટક (દા.ત. રમેશ કાંતિલાલ સોની)"></label><p class="err" role="alert"></p></div>
     <div class="f"><label><span>મુખ્ય સભ્યનું મોબાઇલ નંબર <b>*</b></span><input id="mainMobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="10 અંકનો મોબાઇલ નંબર"></label><p class="err" role="alert"></p></div>
-    <div class="row"><div class="f"><label><span>વ્યવસાય (વૈકલ્પિક)</span><input id="mainProfession" maxlength="100" autocomplete="off" placeholder="દા.ત. સોનીકામ, નોકરી, વિદ્યાર્થી"></label><p class="err" role="alert"></p></div><div class="f"><label><span>બ્લડ ગ્રુપ (વૈકલ્પિક)</span><select id="mainBlood"></select></label><p class="err" role="alert"></p></div></div>
+    <div class="row"><div class="f"><label><span>વ્યવસાય / કંપનીનું નામ (વૈકલ્પિક)</span><input id="mainProfession" maxlength="100" autocomplete="off" placeholder="દા.ત. જ્વેલરી શોપ, ABC કંપની, વિદ્યાર્થી"></label><p class="err" role="alert"></p></div><div class="f"><label><span>બ્લડ ગ્રુપ (વૈકલ્પિક)</span><select id="mainBlood"></select></label><p class="err" role="alert"></p></div></div>
     <div class="f"><label><span>પરિવારનું સંપૂર્ણ સરનામું <b>*</b></span><textarea id="address" maxlength="500" placeholder="ઘર નંબર, સોસાયટીનું નામ, વિસ્તાર, શહેર અને પિનકોડ દાખલ કરો."></textarea></label><p class="err" role="alert"></p></div>
   </section>
 
@@ -135,7 +135,6 @@ dialog button{flex:1}
 <script>
 /* ====== CONFIG: paste your Apps Script Web App URL (ends with /exec) ====== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbySQD-LUadbO3s3QCB2s9v_neqTsmQi9S1TdBY8CFa5GhzfRFJ_tP3ncm8TOlxUPVSR/exec';
-  
 /* ========================================================================= */
 
 const RELS = ['પતિ','પત્ની','પુત્ર','પુત્રી','પિતા','માતા','ભાઈ','બહેન','દાદા','દાદી','કાકા','કાકી','મામા','મામી','અન્ય'];
@@ -194,7 +193,7 @@ function addMember(){
   <div class="f"><label><span>મુખ્ય સભ્ય સાથેનો સંબંધ <b>*</b></span><select data-f="rel"><option value="">— સંબંધ પસંદ કરો —</option>${RELS.map(r => `<option>${r}</option>`).join('')}</select></label><p class="err" role="alert"></p></div>
   <div class="f" data-o hidden><label><span>સંબંધની વિગતો લખો <b>*</b></span><input data-f="relOther" maxlength="100" placeholder="સંબંધની વિગતો લખો" autocomplete="off"></label><p class="err" role="alert"></p></div>
   <div class="f"><label><span>મોબાઇલ નંબર (વૈકલ્પિક)</span><input data-f="mobile" type="tel" inputmode="numeric" maxlength="16" autocomplete="off"></label><p class="err" role="alert"></p></div>
-  <div class="row"><div class="f"><label><span>વ્યવસાય (વૈકલ્પિક)</span><input data-f="profession" maxlength="100" autocomplete="off" placeholder="દા.ત. સોનીકામ, નોકરી, વિદ્યાર્થી"></label><p class="err" role="alert"></p></div><div class="f"><label><span>બ્લડ ગ્રુપ (વૈકલ્પિક)</span><select data-f="blood">${blOpts}</select></label><p class="err" role="alert"></p></div></div>`;
+  <div class="row"><div class="f"><label><span>વ્યવસાય / કંપનીનું નામ (વૈકલ્પિક)</span><input data-f="profession" maxlength="100" autocomplete="off" placeholder="દા.ત. જ્વેલરી શોપ, ABC કંપની, વિદ્યાર્થી"></label><p class="err" role="alert"></p></div><div class="f"><label><span>બ્લડ ગ્રુપ (વૈકલ્પિક)</span><select data-f="blood">${blOpts}</select></label><p class="err" role="alert"></p></div></div>`;
   membersEl.appendChild(c);
   refresh();
   return c;
