@@ -34,6 +34,8 @@ input::placeholder,textarea::placeholder{color:#9A8F84}
 textarea{resize:vertical;min-height:100px}
 input:focus,select:focus,textarea:focus{outline:none;background:#fff;border-color:var(--maroon2);box-shadow:0 0 0 4px rgba(142,43,62,.14)}
 .invalid{border-color:var(--err)!important;background:#FFF6F5!important}
+.row{display:grid;gap:16px;grid-template-columns:1fr;margin-bottom:16px}.row:last-child{margin-bottom:0}.row .f{margin-bottom:0}
+@media(min-width:520px){.row{grid-template-columns:1fr 1fr}}
 .err{color:var(--err);font-size:14px;margin:5px 0 0}
 .err:empty{display:none}
 .member{border:1.5px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;padding:16px;margin-bottom:14px;background:#fff;animation:in .25s ease-out}
@@ -90,6 +92,7 @@ dialog button{flex:1}
     <h2 class="sec"><i>A</i>પરિવારના મુખ્ય સભ્યની વિગતો</h2>
     <div class="f"><label><span>પરિવારના મુખ્ય સભ્યનું પૂરું નામ <b>*</b></span><input id="mainName" autocomplete="name" maxlength="100" placeholder="પ્રથમ નામ + પિતાનું/પતિનું નામ + અટક (દા.ત. રમેશ કાંતિલાલ સોની)"></label><p class="err" role="alert"></p></div>
     <div class="f"><label><span>મુખ્ય સભ્યનું મોબાઇલ નંબર <b>*</b></span><input id="mainMobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="10 અંકનો મોબાઇલ નંબર"></label><p class="err" role="alert"></p></div>
+    <div class="row"><div class="f"><label><span>વ્યવસાય (વૈકલ્પિક)</span><input id="mainProfession" maxlength="100" autocomplete="off" placeholder="દા.ત. સોનીકામ, નોકરી, વિદ્યાર્થી"></label><p class="err" role="alert"></p></div><div class="f"><label><span>બ્લડ ગ્રુપ (વૈકલ્પિક)</span><select id="mainBlood"></select></label><p class="err" role="alert"></p></div></div>
     <div class="f"><label><span>પરિવારનું સંપૂર્ણ સરનામું <b>*</b></span><textarea id="address" maxlength="500" placeholder="ઘર નંબર, સોસાયટીનું નામ, વિસ્તાર, શહેર અને પિનકોડ દાખલ કરો."></textarea></label><p class="err" role="alert"></p></div>
   </section>
 
@@ -136,6 +139,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzk2mf8B9ZE5RBjaWMxEEde
 
 const RELS = ['પતિ','પત્ની','પુત્ર','પુત્રી','પિતા','માતા','ભાઈ','બહેન','દાદા','દાદી','કાકા','કાકી','મામા','મામી','અન્ય'];
 const OTHER = 'અન્ય';
+const BL = ['A+','A-','B+','B-','AB+','AB-','O+','O-','ખબર નથી'];
+const blOpts = '<option value="">— પસંદ કરો —</option>' + BL.map(b => `<option>${b}</option>`).join('');
 const M = {
   mainName: 'કૃપા કરીને પરિવારના મુખ્ય સભ્યનું નામ દાખલ કરો.',
   mobile: 'કૃપા કરીને યોગ્ય 10 અંકનો મોબાઇલ નંબર દાખલ કરો.',
@@ -150,6 +155,7 @@ const M = {
 };
 const $ = s => document.querySelector(s);
 const membersEl = $('#members');
+$('#mainBlood').innerHTML = blOpts;
 let busy = false, sid = uid();
 
 function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
@@ -186,7 +192,8 @@ function addMember(){
   <div class="f"><label><span>સભ્યનું નામ <b>*</b></span><input data-f="name" maxlength="100" autocomplete="off" placeholder="પ્રથમ નામ + પિતાનું/પતિનું નામ + અટક (દા.ત. કવિતા રમેશભાઈ સોની)"></label><p class="err" role="alert"></p></div>
   <div class="f"><label><span>મુખ્ય સભ્ય સાથેનો સંબંધ <b>*</b></span><select data-f="rel"><option value="">— સંબંધ પસંદ કરો —</option>${RELS.map(r => `<option>${r}</option>`).join('')}</select></label><p class="err" role="alert"></p></div>
   <div class="f" data-o hidden><label><span>સંબંધની વિગતો લખો <b>*</b></span><input data-f="relOther" maxlength="100" placeholder="સંબંધની વિગતો લખો" autocomplete="off"></label><p class="err" role="alert"></p></div>
-  <div class="f"><label><span>મોબાઇલ નંબર (વૈકલ્પિક)</span><input data-f="mobile" type="tel" inputmode="numeric" maxlength="16" autocomplete="off"></label><p class="err" role="alert"></p></div>`;
+  <div class="f"><label><span>મોબાઇલ નંબર (વૈકલ્પિક)</span><input data-f="mobile" type="tel" inputmode="numeric" maxlength="16" autocomplete="off"></label><p class="err" role="alert"></p></div>
+  <div class="row"><div class="f"><label><span>વ્યવસાય (વૈકલ્પિક)</span><input data-f="profession" maxlength="100" autocomplete="off" placeholder="દા.ત. સોનીકામ, નોકરી, વિદ્યાર્થી"></label><p class="err" role="alert"></p></div><div class="f"><label><span>બ્લડ ગ્રુપ (વૈકલ્પિક)</span><select data-f="blood">${blOpts}</select></label><p class="err" role="alert"></p></div></div>`;
   membersEl.appendChild(c);
   refresh();
   return c;
@@ -201,7 +208,7 @@ function refresh(){
 }
 function isFilled(c){
   const rel = val(c, 'rel').value;
-  return !!(squash(val(c, 'name').value) || rel || squash(val(c, 'mobile').value) || (rel === OTHER && squash(val(c, 'relOther').value)));
+  return !!(squash(val(c, 'name').value) || rel || squash(val(c, 'profession').value) || val(c, 'blood').value || squash(val(c, 'mobile').value) || (rel === OTHER && squash(val(c, 'relOther').value)));
 }
 
 membersEl.addEventListener('click', e => {
@@ -224,9 +231,11 @@ function collect(){
     if (!isFilled(c)) return;
     const rel = val(c, 'rel').value;
     members.push({ idx, name: squash(val(c, 'name').value), rel,
-      relOther: rel === OTHER ? squash(val(c, 'relOther').value) : '', mobile: norm(val(c, 'mobile').value) });
+      relOther: rel === OTHER ? squash(val(c, 'relOther').value) : '', mobile: norm(val(c, 'mobile').value),
+      profession: squash(val(c, 'profession').value), blood: val(c, 'blood').value });
   });
   return { mainName: squash($('#mainName').value), mainMobile: norm($('#mainMobile').value),
+    mainProfession: squash($('#mainProfession').value), mainBlood: $('#mainBlood').value,
     address: $('#address').value.replace(/[ \t]+/g, ' ').trim(), members };
 }
 
