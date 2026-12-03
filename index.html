@@ -36,6 +36,12 @@ input:focus,select:focus,textarea:focus{outline:none;background:#fff;border-colo
 .invalid{border-color:var(--err)!important;background:#FFF6F5!important}
 .row{display:grid;gap:16px;grid-template-columns:1fr;margin-bottom:16px}.row:last-child{margin-bottom:0}.row .f{margin-bottom:0}
 @media(min-width:520px){.row{grid-template-columns:1fr 1fr}}
+.notice{background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:15px}
+.notice p{margin:0 0 6px}.notice ul{margin:0;padding-left:20px}.notice li{margin:4px 0}
+.chk{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.chk input{width:24px;height:24px;min-height:0;flex:none;margin-top:3px;padding:0;accent-color:var(--maroon)}
+.chk span{margin:0;font-size:15px;font-weight:400}
+.chk input.invalid{outline:2px solid var(--err);outline-offset:2px}
 .err{color:var(--err);font-size:14px;margin:5px 0 0}
 .err:empty{display:none}
 .member{border:1.5px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;padding:16px;margin-bottom:14px;background:#fff;animation:in .25s ease-out}
@@ -104,11 +110,45 @@ dialog button{flex:1}
     <p class="count" id="count" aria-live="polite"></p>
   </section>
 
+  <section class="panel">
+    <h2 class="sec"><i>C</i>ગોપનીયતા નોટિસ અને સંમતિ</h2>
+    <div class="notice">
+      <p><b>આપની માહિતીનો ઉપયોગ કેવી રીતે થશે:</b></p>
+      <ul>
+        <li><b>જવાબદાર સંસ્થા:</b> શ્રી બોપલ સોની સમાજ (કારોબારી મંડળ).</li>
+        <li><b>કઈ માહિતી:</b> (1) મુખ્ય સભ્ય અને પરિવારજનોના નામ, (2) મોબાઇલ નંબર, (3) પરિવારનું સરનામું, (4) મુખ્ય સભ્ય સાથેનો સંબંધ, (5) વ્યવસાય/કંપનીનું નામ (વૈકલ્પિક), (6) બ્લડ ગ્રુપ (વૈકલ્પિક).</li>
+        <li><b>હેતુ અને ઉપયોગ:</b> (1) સમાજની સભ્ય યાદી તૈયાર કરવી, (2) કાર્યક્રમો, બેઠકો અને સૂચનાઓ અંગે સંપર્ક કરવો, (3) પરસ્પર ઓળખાણ અને સહકાર, (4) સમાજની સેવા-પ્રવૃત્તિઓ. આ સિવાય અન્ય કોઈ હેતુ માટે ઉપયોગ થશે નહીં.</li>
+        <li><b>કોણ જોઈ શકશે:</b> માત્ર સમાજના અધિકૃત કારોબારી સભ્યો. આ માહિતી કોઈ વેપારી, જાહેરાતકર્તા કે બહારની સંસ્થાને આપવામાં આવશે નહીં.</li>
+        <li><b>સુરક્ષા:</b> માહિતી Google Sheets માં સંગ્રહિત થાય છે અને તેનો ઍક્સેસ માત્ર અધિકૃત સભ્યો સુધી મર્યાદિત રાખવામાં આવે છે.</li>
+        <li><b>કેટલો સમય:</b> આપનું સભ્યપદ ચાલુ રહે ત્યાં સુધી, અથવા આપ માહિતી કાઢી નાખવા જણાવો ત્યાં સુધી.</li>
+        <li><b>આપના અધિકારો:</b> આપ આપની નોંધાયેલ માહિતીની નકલ/સારાંશ માંગી શકો છો, ભૂલ સુધારાવી શકો છો, માહિતી કાઢી નખાવી શકો છો, ફરિયાદ કરી શકો છો અને આપની ગેરહાજરી/અસમર્થતામાં આપના વતી અધિકાર વાપરવા કોઈ વ્યક્તિને નિયુક્ત કરી શકો છો. આ માટે <span class="pc"></span></li>
+        <li><b>સંમતિ પાછી ખેંચવી:</b> આપ ગમે ત્યારે સંમતિ પાછી ખેંચી શકો છો. ઉપરના સંપર્ક પર સંદેશ મોકલો; અમે વધુમાં વધુ 30 દિવસમાં આપની માહિતી કાઢી નાખીશું. ત્યારબાદ સમાજની યાદી અને કાર્યક્રમોની જાણમાં આપનો સમાવેશ થશે નહીં.</li>
+        <li><b>ફરિયાદ:</b> પહેલા ઉપરના સંપર્ક પર ફરિયાદ કરો. અમારા જવાબથી સંતોષ ન થાય તો આપ “ડેટા પ્રોટેક્શન બોર્ડ ઑફ ઇન્ડિયા” માં ફરિયાદ કરી શકો છો.</li>
+        <li><b>બાળકો:</b> 18 વર્ષથી નાની ઉંમરના સભ્યોની માહિતી આપ તેમના માતા-પિતા/કાયદેસરના વાલી તરીકે આપી રહ્યા છો.</li>
+      </ul>
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:var(--maroon)">Read this notice in English</summary>
+        <ul>
+          <li><b>Data controller:</b> Shri Bopal Soni Samaj (Executive Committee).</li>
+          <li><b>Data collected:</b> names of the main member and family members, mobile numbers, family address, relationship to the main member, and, optionally, profession/company name and blood group.</li>
+          <li><b>Purpose:</b> maintaining the Samaj member list, contacting members about events, meetings and notices, mutual acquaintance and cooperation, and community service activities. Nothing else.</li>
+          <li><b>Who can see it:</b> only authorised committee members. It is never sold or shared with businesses, advertisers or outside organisations.</li>
+          <li><b>Security:</b> stored in Google Sheets with access limited to authorised members.</li>
+          <li><b>Retention:</b> while your membership continues, or until you ask us to delete it.</li>
+          <li><b>Your rights:</b> get a copy or summary of your data, correct it, have it deleted, have grievances addressed, and nominate another person to exercise your rights if you cannot. <span class="pcE"></span></li>
+          <li><b>Withdrawing consent:</b> you may withdraw at any time by contacting us; we will delete your data within 30 days.</li>
+          <li><b>Complaints:</b> contact us first. If you are not satisfied, you may complain to the Data Protection Board of India.</li>
+          <li><b>Children:</b> for members under 18, you are providing the information as their parent or legal guardian.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="f"><label class="chk"><input type="checkbox" id="consent"><span>મેં ઉપરની ગોપનીયતા નોટિસ વાંચી છે અને મારી તથા મારા પરિવારની માહિતીનો ઉપયોગ શ્રી બોપલ સોની સમાજની સભ્ય નોંધણી અને સામાજિક પ્રવૃત્તિઓ માટે કરવા હું સંમતિ આપું છું. <b>*</b></span></label><p class="err" role="alert"></p></div>
+    <div class="f"><label class="chk"><input type="checkbox" id="familyConsent"><span>હું ખાતરી આપું છું કે નોંધાવેલ તમામ પરિવારજનો આ નોંધણી વિશે જાણે છે અને સંમત છે. 18 વર્ષથી નાની ઉંમરના સભ્યો માટે હું તેમના માતા-પિતા/કાયદેસરના વાલી તરીકે સંમતિ આપું છું. <b>*</b></span></label><p class="err" role="alert"></p></div>
+  </section>
+
   <div class="actions">
     <button type="submit" class="primary" id="submit">નોંધણી સબમિટ કરો</button>
     <button type="button" class="ghost" id="clear">ફોર્મ સાફ કરો</button>
   </div>
-  <p class="priv">🔒 આપની વ્યક્તિગત માહિતીનો ઉપયોગ માત્ર શ્રી બોપલ સોની સમાજની સભ્ય નોંધણી અને સામાજિક પ્રવૃત્તિઓ માટે કરવામાં આવશે.</p>
 </form>
 </div>
 
@@ -134,6 +174,8 @@ dialog button{flex:1}
 
 <script>
 /* ====== CONFIG: paste your Apps Script Web App URL (ends with /exec) ====== */
+/* Contact shown in the privacy notice for correction/deletion requests, e.g. 'શ્રી ... – 98XXXXXXXX'. Leave '' to show a generic line. */
+const PRIVACY_CONTACT = '';
 const API_URL = 'https://script.google.com/macros/s/AKfycbySQD-LUadbO3s3QCB2s9v_neqTsmQi9S1TdBY8CFa5GhzfRFJ_tP3ncm8TOlxUPVSR/exec';
 /* ========================================================================= */
 
@@ -151,11 +193,14 @@ const M = {
   dupSame: 'આ મોબાઇલ નંબર આ જ નોંધણીમાં એક કરતાં વધુ વાર લખાયેલ છે.',
   fix: 'કૃપા કરીને લાલ રંગે દર્શાવેલ ભૂલો સુધારો.',
   net: 'ઇન્ટરનેટ અથવા સર્વર સમસ્યાને કારણે નોંધણી થઈ શકી નથી. આપની માહિતી ફોર્મમાં સુરક્ષિત છે, કૃપા કરીને ફરી પ્રયાસ કરો.',
+  consent: 'કૃપા કરીને આગળ વધવા માટે સંમતિ આપો.',
   cfg: 'વેબસાઇટનું API સરનામું સેટ કરેલ નથી (index.html માં API_URL).'
 };
 const $ = s => document.querySelector(s);
 const membersEl = $('#members');
 $('#mainBlood').innerHTML = blOpts;
+document.querySelectorAll('.pc').forEach(e => e.textContent = PRIVACY_CONTACT ? 'સંપર્ક કરો: ' + PRIVACY_CONTACT : 'સમાજના કારોબારી મંડળનો સંપર્ક કરો.');
+document.querySelectorAll('.pcE').forEach(e => e.textContent = PRIVACY_CONTACT ? 'Contact: ' + PRIVACY_CONTACT : 'Contact the Samaj Executive Committee.');
 let busy = false, sid = uid();
 
 function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
@@ -236,6 +281,7 @@ function collect(){
   });
   return { mainName: squash($('#mainName').value), mainMobile: norm($('#mainMobile').value),
     mainProfession: squash($('#mainProfession').value), mainBlood: $('#mainBlood').value,
+    consent: $('#consent').checked, familyConsent: $('#familyConsent').checked,
     address: $('#address').value.replace(/[ \t]+/g, ' ').trim(), members };
 }
 
@@ -256,6 +302,8 @@ function validate(){
       else seen[m.mobile] = 1;
     }
   });
+  if (!d.consent) errs.push([$('#consent'), M.consent]);
+  if (!d.familyConsent) errs.push([$('#familyConsent'), M.consent]);
   return { d, errs };
 }
 
@@ -265,7 +313,7 @@ function show(errs){
   if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus({ preventScroll: true }); }
 }
 function elFor(field){
-  if (field === 'mainName' || field === 'mainMobile' || field === 'address') return $('#' + field);
+  if (['mainName', 'mainMobile', 'address', 'consent', 'familyConsent'].includes(field)) return $('#' + field);
   const m = /^m(\d+)\.(\w+)$/.exec(field);
   const c = m && cards()[+m[1]];
   return c ? val(c, m[2]) : null;
