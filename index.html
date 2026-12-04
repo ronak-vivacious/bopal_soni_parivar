@@ -1,334 +1,377 @@
-/**
- * શ્રી બોપલ સોની સમાજ – Registration backend (Google Apps Script, container-bound to the Sheet)
- * Sheet "Registrations": one family = one row, plain columns, grows automatically.
- * Sheet "_SubmissionKeys": idempotency keys only (no personal data except main name).
- */
-// Leave empty if this script was opened from the Sheet itself (Extensions > Apps Script).
-// If setup cannot find your tabs, paste the Sheet ID here (the long text between /d/ and /edit in its URL).
-const SPREADSHEET_ID = '';
-const SHEET_NAME = 'Registrations';
-const KEY_SHEET = '_SubmissionKeys';
-const MAX_MEMBERS = 50;
-const NOTICE_VERSION = 'v3'; // bump when the privacy notice text changes
-const TZ = 'Asia/Kolkata';
-const BASE = ['Registration ID', 'Registration Date & Time', 'Main Family Member Name',
-  'Main Family Member Mobile', 'Family Address', 'Main Family Member Profession',
-  'Main Family Member Blood Group', 'Main Family Member Date of Birth', 'Privacy Consent'];
-const BLOOD = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'ખબર નથી'];
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6B1A2A">
+<title>શ્રી બોપલ સોની સમાજ – નોંધણી</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;700&family=Noto+Serif+Gujarati:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F3EE;--paper:#fff;--maroon:#6B1A2A;--maroon2:#8E2B3E;--gold:#C9A227;--gold-soft:#F3E9C6;--ink:#1F1A17;--mute:#6C625A;--line:#E4DDD2;--fill:#FAF8F4;--err:#B3261E;--ok:#1E7B4B;--r:16px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans Gujarati",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.hero{background:linear-gradient(160deg,var(--maroon) 0%,var(--maroon2) 100%);color:#fff;text-align:center;padding:44px 20px 96px;border-bottom:4px solid var(--gold)}
+.hero .in{max-width:720px;margin:0 auto}
+.badge{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:4px 16px;border-radius:99px;font-size:14px;margin-bottom:14px}
+h1{font:700 clamp(24px,5.5vw,36px)/1.45 "Noto Serif Gujarati",serif;margin:0 0 14px}
+.hero p{margin:8px auto;max-width:560px;color:#F4E6E8}
+.hero .sign{color:#FFE9A8;font-weight:700}
+.hero .note{display:inline-block;margin-top:10px;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 16px;font-size:15px;color:#fff}
+.wrap{max-width:720px;margin:-64px auto 0;padding:0 16px 48px;position:relative}
+.panel{background:var(--paper);border-radius:20px;padding:22px 18px;box-shadow:0 12px 40px -12px rgba(60,20,25,.28);margin-bottom:18px}
+@media(min-width:600px){.panel{padding:30px}}
+.sec{display:flex;align-items:center;gap:12px;margin:0 0 18px;font:700 19px/1.4 "Noto Serif Gujarati",serif;color:var(--maroon)}
+.sec i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--maroon);color:#fff;display:grid;place-items:center;font:700 15px "Noto Sans Gujarati",sans-serif;flex:none;box-shadow:0 0 0 4px var(--gold-soft)}
+.f{margin-bottom:16px}
+.f:last-child{margin-bottom:0}
+label span{display:block;font-weight:500;margin-bottom:6px;font-size:15px}
+label b{color:var(--err)}
+input,select,textarea{width:100%;font:inherit;color:inherit;padding:12px 14px;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--fill);transition:border-color .15s,box-shadow .15s,background .15s}
+input::placeholder,textarea::placeholder{color:#9A8F84}
+textarea{resize:vertical;min-height:100px}
+input:focus,select:focus,textarea:focus{outline:none;background:#fff;border-color:var(--maroon2);box-shadow:0 0 0 4px rgba(142,43,62,.14)}
+.invalid{border-color:var(--err)!important;background:#FFF6F5!important}
+input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;display:block}
+.row{display:grid;gap:16px;grid-template-columns:1fr;margin-bottom:16px}.row:last-child{margin-bottom:0}.row .f{margin-bottom:0}
+@media(min-width:520px){.row{grid-template-columns:1fr 1fr}}
+.notice{background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:15px}
+.notice p{margin:0 0 6px}.notice ul{margin:0;padding-left:20px}.notice li{margin:4px 0}
+.chk{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.chk input{width:24px;height:24px;min-height:0;flex:none;margin-top:3px;padding:0;accent-color:var(--maroon)}
+.chk span{margin:0;font-size:15px;font-weight:400}
+.chk input.invalid{outline:2px solid var(--err);outline-offset:2px}
+.err{color:var(--err);font-size:14px;margin:5px 0 0}
+.err:empty{display:none}
+.member{border:1.5px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;padding:16px;margin-bottom:14px;background:#fff;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.mh h3{margin:0;font-size:17px;color:var(--maroon)}
+button{font:inherit;cursor:pointer;min-height:50px;border-radius:12px;padding:0 20px;border:1.5px solid var(--maroon);background:#fff;color:var(--maroon);font-weight:700;transition:background .15s,transform .1s,box-shadow .15s}
+button:hover{background:var(--gold-soft)}
+button:active{transform:scale(.98)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.6;cursor:not-allowed}
+.rm{min-height:38px;padding:0 12px;font-size:14px;color:var(--err);border-color:#E9BDB9;background:#fff}
+.rm:hover{background:#FFF0EF}
+.add{width:100%;border-style:dashed;background:var(--fill)}
+.count{text-align:center;color:var(--mute);margin:12px 0 0;font-weight:500;font-size:15px}
+.empty{text-align:center;color:var(--mute);margin:0 0 12px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.primary{flex:1 1 220px;background:linear-gradient(135deg,var(--maroon),var(--maroon2));border-color:var(--maroon);color:#fff;font-size:18px;box-shadow:0 8px 20px -8px rgba(107,26,42,.6)}
+.primary:hover{background:linear-gradient(135deg,#5A1523,var(--maroon));}
+.ghost{flex:0 1 auto;border-color:var(--line);color:var(--mute)}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.priv{font-size:14px;color:var(--mute);text-align:center;margin:18px 0 0;background:var(--fill);border-radius:12px;padding:10px 14px}
+#done{text-align:center}
+#done h2{font:700 30px "Noto Serif Gujarati",serif;color:var(--maroon);margin:14px 0 6px}
+.tick{width:84px;height:84px;margin:0 auto;border-radius:50%;background:#E6F4EC;display:grid;place-items:center;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.sum{display:grid;gap:10px;margin:22px 0;text-align:left}
+.sum div{display:flex;justify-content:space-between;gap:12px;background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.sum strong{color:var(--maroon);word-break:break-word;text-align:right}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);max-width:92vw;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:var(--err)}
+dialog{border:none;border-radius:var(--r);padding:22px;max-width:92vw;width:380px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(31,26,23,.5)}
+dialog .actions{margin-top:16px}
+dialog button{flex:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <h1>શ્રી બોપલ સોની પરિવાર – નવા સભ્યોની નોંધણી</h1>
+  <p>આપની વિગતો નીચેના ફોર્મમાં ભરીને સમાજ સાથે જોડાઓ અને સમાજના વિવિધ કાર્યક્રમો તથા પ્રવૃત્તિઓમાં સહભાગી બનો.</p>
+  <p class="sign">🤝 આવો, સાથે મળીને સમાજની એકતા અને વિકાસને નવી ઊંચાઈએ લઈ જઈએ!</p>
+  <span class="note"><b>નોંધ:</b> કૃપા કરીને ફોર્મમાં સાચી અને સંપૂર્ણ માહિતી ભરો.</span>
+</div></header>
+
+<div class="wrap"><main>
+<div id="formWrap">
+<form id="form" novalidate>
+  <section class="panel">
+    <h2 class="sec"><i>A</i>પરિવારના મુખ્ય સભ્યની વિગતો</h2>
+    <div class="f"><label><span>પરિવારના મુખ્ય સભ્યનું પૂરું નામ <b>*</b></span><input id="mainName" autocomplete="name" maxlength="100" placeholder="પ્રથમ નામ + પિતાનું/પતિનું નામ + અટક (દા.ત. રમેશ કાંતિલાલ સોની)"></label><p class="err" role="alert"></p></div>
+    <div class="f"><label><span>મુખ્ય સભ્યનું મોબાઇલ નંબર <b>*</b></span><input id="mainMobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="10 અંકનો મોબાઇલ નંબર"></label><p class="err" role="alert"></p></div>
+    <div class="row"><div class="f"><label><span>વ્યવસાય / કંપનીનું નામ (વૈકલ્પિક)</span><input id="mainProfession" maxlength="100" autocomplete="off" placeholder="દા.ત. જ્વેલરી શોપ, ABC કંપની, વિદ્યાર્થી"></label><p class="err" role="alert"></p></div><div class="f"><label><span>બ્લડ ગ્રુપ (વૈકલ્પિક)</span><select id="mainBlood"></select></label><p class="err" role="alert"></p></div></div>
+    <div class="f"><label><span>જન્મ તારીખ (વૈકલ્પિક)</span><input id="mainDob" type="date" min="1900-01-01" max=""></label><p class="err" role="alert"></p></div>
+    <div class="f"><label><span>પરિવારનું સંપૂર્ણ સરનામું <b>*</b></span><textarea id="address" maxlength="500" placeholder="ઘર નંબર, સોસાયટીનું નામ, વિસ્તાર, શહેર અને પિનકોડ દાખલ કરો."></textarea></label><p class="err" role="alert"></p></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="sec"><i>B</i>પરિવારના અન્ય સભ્યોની વિગતો</h2>
+    <div id="members"></div>
+    <p class="empty" id="empty" hidden>હજી કોઈ સભ્ય ઉમેર્યા નથી.</p>
+    <button type="button" class="add" id="add">+ અન્ય સભ્ય ઉમેરો</button>
+    <p class="count" id="count" aria-live="polite"></p>
+  </section>
+
+  <section class="panel">
+    <h2 class="sec"><i>C</i>ગોપનીયતા નોટિસ અને સંમતિ</h2>
+    <div class="notice">
+      <p><b>આપની માહિતીનો ઉપયોગ કેવી રીતે થશે:</b></p>
+      <ul>
+        <li><b>જવાબદાર સંસ્થા:</b> શ્રી બોપલ સોની સમાજ (કારોબારી મંડળ).</li>
+        <li><b>કઈ માહિતી:</b> (1) મુખ્ય સભ્ય અને પરિવારજનોના નામ, (2) મોબાઇલ નંબર, (3) પરિવારનું સરનામું, (4) મુખ્ય સભ્ય સાથેનો સંબંધ, (5) વ્યવસાય/કંપનીનું નામ (વૈકલ્પિક), (6) બ્લડ ગ્રુપ (વૈકલ્પિક), (7) જન્મ તારીખ (વૈકલ્પિક).</li>
+        <li><b>હેતુ અને ઉપયોગ:</b> (1) સમાજની સભ્ય યાદી તૈયાર કરવી, (2) કાર્યક્રમો, બેઠકો અને સૂચનાઓ અંગે સંપર્ક કરવો, (3) પરસ્પર ઓળખાણ અને સહકાર, (4) સમાજની સેવા-પ્રવૃત્તિઓ, (5) જન્મ તારીખ: ઉંમર આધારિત કાર્યક્રમો અને શુભેચ્છાઓ માટે. આ સિવાય અન્ય કોઈ હેતુ માટે ઉપયોગ થશે નહીં.</li>
+        <li><b>કોણ જોઈ શકશે:</b> માત્ર સમાજના અધિકૃત કારોબારી સભ્યો. આ માહિતી કોઈ વેપારી, જાહેરાતકર્તા કે બહારની સંસ્થાને આપવામાં આવશે નહીં.</li>
+        <li><b>સુરક્ષા:</b> માહિતી Google Sheets માં સંગ્રહિત થાય છે અને તેનો ઍક્સેસ માત્ર અધિકૃત સભ્યો સુધી મર્યાદિત રાખવામાં આવે છે.</li>
+        <li><b>કેટલો સમય:</b> આપનું સભ્યપદ ચાલુ રહે ત્યાં સુધી, અથવા આપ માહિતી કાઢી નાખવા જણાવો ત્યાં સુધી.</li>
+        <li><b>આપના અધિકારો:</b> આપ આપની નોંધાયેલ માહિતીની નકલ/સારાંશ માંગી શકો છો, ભૂલ સુધારાવી શકો છો, માહિતી કાઢી નખાવી શકો છો, ફરિયાદ કરી શકો છો અને આપની ગેરહાજરી/અસમર્થતામાં આપના વતી અધિકાર વાપરવા કોઈ વ્યક્તિને નિયુક્ત કરી શકો છો. આ માટે <span class="pc"></span></li>
+        <li><b>સંમતિ પાછી ખેંચવી:</b> આપ ગમે ત્યારે સંમતિ પાછી ખેંચી શકો છો. ઉપરના સંપર્ક પર સંદેશ મોકલો; અમે વધુમાં વધુ 30 દિવસમાં આપની માહિતી કાઢી નાખીશું. ત્યારબાદ સમાજની યાદી અને કાર્યક્રમોની જાણમાં આપનો સમાવેશ થશે નહીં.</li>
+        <li><b>ફરિયાદ:</b> પહેલા ઉપરના સંપર્ક પર ફરિયાદ કરો. અમારા જવાબથી સંતોષ ન થાય તો આપ “ડેટા પ્રોટેક્શન બોર્ડ ઑફ ઇન્ડિયા” માં ફરિયાદ કરી શકો છો.</li>
+        <li><b>બાળકો:</b> 18 વર્ષથી નાની ઉંમરના સભ્યોની માહિતી આપ તેમના માતા-પિતા/કાયદેસરના વાલી તરીકે આપી રહ્યા છો.</li>
+      </ul>
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:var(--maroon)">Read this notice in English</summary>
+        <ul>
+          <li><b>Data controller:</b> Shri Bopal Soni Samaj (Executive Committee).</li>
+          <li><b>Data collected:</b> names of the main member and family members, mobile numbers, family address, relationship to the main member, and, optionally, profession/company name, blood group and date of birth.</li>
+          <li><b>Purpose:</b> maintaining the Samaj member list, contacting members about events, meetings and notices, mutual acquaintance and cooperation, and community service activities. Date of birth is used only for age-based programmes and greetings. Nothing else.</li>
+          <li><b>Who can see it:</b> only authorised committee members. It is never sold or shared with businesses, advertisers or outside organisations.</li>
+          <li><b>Security:</b> stored in Google Sheets with access limited to authorised members.</li>
+          <li><b>Retention:</b> while your membership continues, or until you ask us to delete it.</li>
+          <li><b>Your rights:</b> get a copy or summary of your data, correct it, have it deleted, have grievances addressed, and nominate another person to exercise your rights if you cannot. <span class="pcE"></span></li>
+          <li><b>Withdrawing consent:</b> you may withdraw at any time by contacting us; we will delete your data within 30 days.</li>
+          <li><b>Complaints:</b> contact us first. If you are not satisfied, you may complain to the Data Protection Board of India.</li>
+          <li><b>Children:</b> for members under 18, you are providing the information as their parent or legal guardian.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="f"><label class="chk"><input type="checkbox" id="consent"><span>મેં ઉપરની ગોપનીયતા નોટિસ વાંચી છે અને મારી તથા મારા પરિવારની માહિતીનો ઉપયોગ શ્રી બોપલ સોની સમાજની સભ્ય નોંધણી અને સામાજિક પ્રવૃત્તિઓ માટે કરવા હું સંમતિ આપું છું. <b>*</b></span></label><p class="err" role="alert"></p></div>
+    <div class="f"><label class="chk"><input type="checkbox" id="familyConsent"><span>હું ખાતરી આપું છું કે નોંધાવેલ તમામ પરિવારજનો આ નોંધણી વિશે જાણે છે અને સંમત છે. 18 વર્ષથી નાની ઉંમરના સભ્યો માટે હું તેમના માતા-પિતા/કાયદેસરના વાલી તરીકે સંમતિ આપું છું. <b>*</b></span></label><p class="err" role="alert"></p></div>
+  </section>
+
+  <div class="actions">
+    <button type="submit" class="primary" id="submit">નોંધણી સબમિટ કરો</button>
+    <button type="button" class="ghost" id="clear">ફોર્મ સાફ કરો</button>
+  </div>
+</form>
+</div>
+
+<section id="done" class="panel" hidden aria-live="polite">
+  <div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1E7B4B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2>🎉 અભિનંદન!</h2>
+  <p>આપની નોંધણી સફળતાપૂર્વક પૂર્ણ થઈ છે.</p>
+  <p>શ્રી બોપલ સોની સમાજ સાથે જોડાવા બદલ આપનો હાર્દિક આભાર!</p>
+  <div class="sum">
+    <div><span>નોંધણી નંબર</span><strong id="dId"></strong></div>
+    <div><span>મુખ્ય સભ્યનું નામ</span><strong id="dName"></strong></div>
+    <div><span>નોંધાયેલ કુલ સભ્યો</span><strong id="dCount"></strong></div>
+  </div>
+  <button type="button" class="primary" id="again" style="width:100%">નવી નોંધણી કરો</button>
+</section>
+</main></div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg">
+  <p style="margin:0;font-weight:500">શું આપ દાખલ કરેલી તમામ માહિતી સાફ કરવા માંગો છો?</p>
+  <div class="actions"><button type="button" id="dNo">રદ કરો</button><button type="button" id="dYes" class="primary" style="font-size:16px">હા, સાફ કરો</button></div>
+</dialog>
+
+<script>
+/* ====== CONFIG: paste your Apps Script Web App URL (ends with /exec) ====== */
+/* Contact shown in the privacy notice for correction/deletion requests, e.g. 'શ્રી ... – 98XXXXXXXX'. Leave '' to show a generic line. */
+const PRIVACY_CONTACT = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbySQD-LUadbO3s3QCB2s9v_neqTsmQi9S1TdBY8CFa5GhzfRFJ_tP3ncm8TOlxUPVSR/exec';
+/* ========================================================================= */
+
+const RELS = ['પતિ','પત્ની','પુત્ર','પુત્રી','પુત્રવધૂ','પૌત્ર','પૌત્રી','પિતા','માતા','ભાઈ','બહેન','દાદા','દાદી','કાકા','કાકી','મામા','મામી','અન્ય'];
 const OTHER = 'અન્ય';
-const RELS = ['પતિ', 'પત્ની', 'પુત્ર', 'પુત્રી', 'પુત્રવધૂ', 'પૌત્ર', 'પૌત્રી', 'પિતા', 'માતા', 'ભાઈ', 'બહેન', 'દાદા', 'દાદી',
-  'કાકા', 'કાકી', 'મામા', 'મામી', OTHER];
-const MSG = {
+const TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const okDob = v => !v || (v >= '1900-01-01' && v <= TODAY);
+const BL = ['A+','A-','B+','B-','AB+','AB-','O+','O-','ખબર નથી'];
+const blOpts = '<option value="">— પસંદ કરો —</option>' + BL.map(b => `<option>${b}</option>`).join('');
+const M = {
   mainName: 'કૃપા કરીને પરિવારના મુખ્ય સભ્યનું નામ દાખલ કરો.',
   mobile: 'કૃપા કરીને યોગ્ય 10 અંકનો મોબાઇલ નંબર દાખલ કરો.',
   address: 'કૃપા કરીને પરિવારનું સંપૂર્ણ સરનામું દાખલ કરો.',
   name: 'કૃપા કરીને સભ્યનું નામ દાખલ કરો.',
   rel: 'કૃપા કરીને સંબંધ પસંદ કરો.',
   relOther: 'કૃપા કરીને સંબંધની વિગતો લખો.',
-  dup: 'આ મોબાઇલ નંબર પહેલેથી જ નોંધાયેલ છે.',
   dupSame: 'આ મોબાઇલ નંબર આ જ નોંધણીમાં એક કરતાં વધુ વાર લખાયેલ છે.',
+  fix: 'કૃપા કરીને લાલ રંગે દર્શાવેલ ભૂલો સુધારો.',
+  net: 'ઇન્ટરનેટ અથવા સર્વર સમસ્યાને કારણે નોંધણી થઈ શકી નથી. આપની માહિતી ફોર્મમાં સુરક્ષિત છે, કૃપા કરીને ફરી પ્રયાસ કરો.',
   dob: 'કૃપા કરીને યોગ્ય જન્મ તારીખ પસંદ કરો.',
   consent: 'કૃપા કરીને આગળ વધવા માટે સંમતિ આપો.',
-  fix: 'કૃપા કરીને ફોર્મમાં દર્શાવેલ ભૂલો સુધારો.',
-  tooMany: 'સભ્યોની સંખ્યા મર્યાદા કરતાં વધુ છે.',
-  bad: 'અમાન્ય વિનંતી.',
-  busy: 'સર્વર વ્યસ્ત છે. કૃપા કરીને થોડીવાર પછી ફરી પ્રયાસ કરો.',
-  server: 'સર્વર પર સમસ્યા આવી છે. કૃપા કરીને ફરી પ્રયાસ કરો.'
+  cfg: 'વેબસાઇટનું API સરનામું સેટ કરેલ નથી (index.html માં API_URL).'
 };
+const $ = s => document.querySelector(s);
+const membersEl = $('#members');
+$('#mainBlood').innerHTML = blOpts;
+$('#mainDob').max = TODAY;
+document.querySelectorAll('.pc').forEach(e => e.textContent = PRIVACY_CONTACT ? 'સંપર્ક કરો: ' + PRIVACY_CONTACT : 'સમાજના કારોબારી મંડળનો સંપર્ક કરો.');
+document.querySelectorAll('.pcE').forEach(e => e.textContent = PRIVACY_CONTACT ? 'Contact: ' + PRIVACY_CONTACT : 'Contact the Samaj Executive Committee.');
+let busy = false, sid = uid();
 
-/** Run once from the editor to authorize and create the sheets. */
-function setup() { getSheet_(); keySheet_(); }
-
-/** Status only – never exposes data. */
-function doGet() { return out_({ ok: true, service: 'Shri Bopal Soni Samaj registration API' }); }
-
-function doPost(e) {
-  let data;
-  try { data = JSON.parse(e.postData.contents); } catch (err) {
-    return out_({ ok: false, code: 'BAD_REQUEST', message: MSG.bad });
-  }
-  const lock = LockService.getScriptLock();
-  try { lock.waitLock(30000); } catch (err) {
-    return out_({ ok: false, code: 'BUSY', message: MSG.busy });
-  }
-  try {
-    return out_(register_(data));
-  } catch (err) {
-    console.error(err);
-    return out_({ ok: false, code: 'SERVER', message: MSG.server });
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function out_(o) {
-  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
-}
-
-// ---------- helpers ----------
-function norm_(v) {
-  let s = String(v == null ? '' : v).replace(/[\s\-().]/g, '');
+function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+function hash(s){ let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function norm(v){
+  let s = String(v || '').replace(/[\s\-().]/g, '');
   if (/^\+91/.test(s)) s = s.slice(3);
   else if (/^91\d{10}$/.test(s)) s = s.slice(2);
   else if (/^0\d{10}$/.test(s)) s = s.slice(1);
   return s;
 }
-const validMobile_ = n => /^[6-9]\d{9}$/.test(n);
+const okMobile = n => /^[6-9]\d{9}$/.test(n);
+const squash = s => String(s || '').replace(/\s+/g, ' ').trim();
 
-function clean_(v, max, keepLines) {
-  let s = String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
-  s = keepLines ? s.replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, ', ') : s.replace(/\s+/g, ' ');
-  return s.trim().slice(0, max);
+function toast(msg, bad){
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 4500);
+}
+function setErr(el, msg){
+  el.classList.add('invalid'); el.setAttribute('aria-invalid', 'true');
+  const p = el.closest('.f').querySelector('.err'); p.textContent = msg;
+}
+function clrErr(el){
+  el.classList.remove('invalid'); el.removeAttribute('aria-invalid');
+  const p = el.closest('.f'); if (p) p.querySelector('.err').textContent = '';
+}
+function clrAll(){ document.querySelectorAll('.invalid').forEach(clrErr); }
+
+function addMember(){
+  const c = document.createElement('section');
+  c.className = 'card member';
+  c.innerHTML = `
+  <div class="mh"><h3></h3><button type="button" class="rm">✕ સભ્ય કાઢી નાખો</button></div>
+  <div class="f"><label><span>સભ્યનું નામ <b>*</b></span><input data-f="name" maxlength="100" autocomplete="off" placeholder="પ્રથમ નામ + પિતાનું/પતિનું નામ + અટક (દા.ત. કવિતા રમેશભાઈ સોની)"></label><p class="err" role="alert"></p></div>
+  <div class="f"><label><span>મુખ્ય સભ્ય સાથેનો સંબંધ <b>*</b></span><select data-f="rel"><option value="">— સંબંધ પસંદ કરો —</option>${RELS.map(r => `<option>${r}</option>`).join('')}</select></label><p class="err" role="alert"></p></div>
+  <div class="f" data-o hidden><label><span>સંબંધની વિગતો લખો <b>*</b></span><input data-f="relOther" maxlength="100" placeholder="સંબંધની વિગતો લખો" autocomplete="off"></label><p class="err" role="alert"></p></div>
+  <div class="f"><label><span>મોબાઇલ નંબર (વૈકલ્પિક)</span><input data-f="mobile" type="tel" inputmode="numeric" maxlength="16" autocomplete="off"></label><p class="err" role="alert"></p></div>
+  <div class="row"><div class="f"><label><span>વ્યવસાય / કંપનીનું નામ (વૈકલ્પિક)</span><input data-f="profession" maxlength="100" autocomplete="off" placeholder="દા.ત. જ્વેલરી શોપ, ABC કંપની, વિદ્યાર્થી"></label><p class="err" role="alert"></p></div><div class="f"><label><span>બ્લડ ગ્રુપ (વૈકલ્પિક)</span><select data-f="blood">${blOpts}</select></label><p class="err" role="alert"></p></div></div>
+  <div class="f"><label><span>જન્મ તારીખ (વૈકલ્પિક)</span><input data-f="dob" type="date" min="1900-01-01" max="${TODAY}"></label><p class="err" role="alert"></p></div>`;
+  membersEl.appendChild(c);
+  refresh();
+  return c;
+}
+function cards(){ return [...membersEl.children]; }
+function val(c, f){ return c.querySelector(`[data-f="${f}"]`); }
+function refresh(){
+  cards().forEach((c, i) => c.querySelector('h3').textContent = 'સભ્ય ' + (i + 1));
+  $('#empty').hidden = cards().length > 0;
+  const n = cards().filter(isFilled).length;
+  $('#count').textContent = `કુલ સભ્યો: ${n + 1} (મુખ્ય સભ્ય સહિત) • અન્ય સભ્યો: ${n}`;
+}
+function isFilled(c){
+  const rel = val(c, 'rel').value;
+  return !!(squash(val(c, 'name').value) || rel || squash(val(c, 'profession').value) || val(c, 'blood').value || val(c, 'dob').value || squash(val(c, 'mobile').value) || (rel === OTHER && squash(val(c, 'relOther').value)));
 }
 
-/** Formula-injection guard: cells are also formatted as plain text. */
-function safe_(s) { return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }
+membersEl.addEventListener('click', e => {
+  const b = e.target.closest('.rm'); if (!b) return;
+  b.closest('.member').remove(); refresh();
+});
+membersEl.addEventListener('change', e => {
+  if (e.target.dataset.f !== 'rel') return;
+  const c = e.target.closest('.member'), o = c.querySelector('[data-o]');
+  o.hidden = e.target.value !== OTHER;
+  if (o.hidden) { val(c, 'relOther').value = ''; clrErr(val(c, 'relOther')); }
+});
+$('#form').addEventListener('input', e => { if (e.target.classList.contains('invalid')) clrErr(e.target); refresh(); });
+$('#form').addEventListener('change', e => { if (e.target.classList.contains('invalid')) clrErr(e.target); });
+$('#add').onclick = () => addMember().querySelector('input').focus();
 
-/** Accepts '' or an ISO date (yyyy-mm-dd, real date, 1900..today); returns dd/MM/yyyy for the Sheet. */
-function parseDob_(v) {
-  const s = String(v == null ? '' : v).trim();
-  if (!s) return { ok: true, value: '' };
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-  if (!m) return { ok: false };
-  const y = +m[1], mo = +m[2], da = +m[3];
-  const dt = new Date(Date.UTC(y, mo - 1, da));
-  if (y < 1900 || dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== da) return { ok: false };
-  if (s > Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd')) return { ok: false };
-  return { ok: true, value: m[3] + '/' + m[2] + '/' + m[1] };
-}
-
-function validate_(d) {
-  const errors = [];
-  if (d.consent !== true) errors.push({ field: 'consent', message: MSG.consent });
-  if (d.familyConsent !== true) errors.push({ field: 'familyConsent', message: MSG.consent });
-  const main = {
-    name: clean_(d.mainName, 100),
-    mobile: norm_(d.mainMobile),
-    address: clean_(d.address, 500, true),
-    profession: clean_(d.mainProfession, 100),
-    blood: BLOOD.indexOf(d.mainBlood) >= 0 ? d.mainBlood : ''
-  };
-  if (!main.name) errors.push({ field: 'mainName', message: MSG.mainName });
-  if (!validMobile_(main.mobile)) errors.push({ field: 'mainMobile', message: MSG.mobile });
-  if (!main.address) errors.push({ field: 'address', message: MSG.address });
-  const mainDob = parseDob_(d.mainDob);
-  if (!mainDob.ok) errors.push({ field: 'mainDob', message: MSG.dob }); else main.dob = mainDob.value;
-
-  const seen = {};
-  if (validMobile_(main.mobile)) seen[main.mobile] = true;
+function collect(){
   const members = [];
-  const raw = Array.isArray(d.members) ? d.members : [];
-  if (raw.length > MAX_MEMBERS * 2) return { errors: [{ field: '', message: MSG.tooMany }] };
-
-  raw.forEach((m, pos) => {
-    m = m || {};
-    const idx = Number.isInteger(m.idx) && m.idx >= 0 && m.idx < 1000 ? m.idx : pos;
-    const name = clean_(m.name, 100);
-    const rel = RELS.indexOf(m.rel) >= 0 ? m.rel : '';
-    const relOther = rel === OTHER ? clean_(m.relOther, 100) : '';
-    const mobile = norm_(m.mobile);
-    const profession = clean_(m.profession, 100);
-    const blood = BLOOD.indexOf(m.blood) >= 0 ? m.blood : '';
-    const dobP = parseDob_(m.dob);
-    if (!name && !rel && !relOther && !mobile && !profession && !blood && !clean_(m.dob, 20) && !clean_(m.rel, 50)) return; // empty card
-    const f = k => 'm' + idx + '.' + k;
-    if (!dobP.ok) errors.push({ field: f('dob'), message: MSG.dob });
-    if (!name) errors.push({ field: f('name'), message: MSG.name });
-    if (!rel) errors.push({ field: f('rel'), message: MSG.rel });
-    else if (rel === OTHER && !relOther) errors.push({ field: f('relOther'), message: MSG.relOther });
-    if (mobile) {
-      if (!validMobile_(mobile)) errors.push({ field: f('mobile'), message: MSG.mobile });
-      else if (seen[mobile]) errors.push({ field: f('mobile'), message: MSG.dupSame });
-      else seen[mobile] = true;
-    }
-    members.push({ idx, name, rel: rel === OTHER ? OTHER + ' - ' + relOther : rel, mobile, profession, blood, dob: dobP.ok ? dobP.value : '' });
+  cards().forEach((c, idx) => {
+    if (!isFilled(c)) return;
+    const rel = val(c, 'rel').value;
+    members.push({ idx, name: squash(val(c, 'name').value), rel,
+      relOther: rel === OTHER ? squash(val(c, 'relOther').value) : '', mobile: norm(val(c, 'mobile').value),
+      profession: squash(val(c, 'profession').value), blood: val(c, 'blood').value, dob: val(c, 'dob').value });
   });
-  if (members.length > MAX_MEMBERS) errors.push({ field: '', message: MSG.tooMany });
-  return { errors, main, members };
+  return { mainName: squash($('#mainName').value), mainMobile: norm($('#mainMobile').value),
+    mainProfession: squash($('#mainProfession').value), mainBlood: $('#mainBlood').value, mainDob: $('#mainDob').value,
+    consent: $('#consent').checked, familyConsent: $('#familyConsent').checked,
+    address: $('#address').value.replace(/[ \t]+/g, ' ').trim(), members };
 }
 
-/** Looks a tab up by name via getSheets() (avoids getSheetByName's "Sheet N not found" glitch). */
-function getSs_() {
-  return SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
-}
-
-/** Run from the editor to see exactly which spreadsheet and tabs the script is using. */
-function whereAmI() {
-  const ss = getSs_();
-  console.log('Spreadsheet: ' + ss.getName() + ' | ' + ss.getUrl());
-  console.log('Tabs: ' + ss.getSheets().map(s => '[' + s.getName() + ']').join(' '));
-}
-
-function tabsNote_(ss) {
-  return ' (Script is using spreadsheet "' + ss.getName() + '" with tabs: ' +
-    ss.getSheets().map(s => '[' + s.getName() + ']').join(' ') + ')';
-}
-
-function findSheet_(ss, name) {
-  const all = ss.getSheets();
-  for (let i = 0; i < all.length; i++) if (all[i].getName() === name) return all[i];
-  return null;
-}
-
-function getSheet_() {
-  const ss = getSs_();
-  let sh = findSheet_(ss, SHEET_NAME);
-  if (!sh) {
-    try { sh = ss.insertSheet(SHEET_NAME); } catch (err) {
-      throw new Error('Could not create the tab. Create a tab named "' + SHEET_NAME + '" manually in the Sheet, then run setup again.' + tabsNote_(ss));
+function validate(){
+  const d = collect(), errs = [], seen = {};
+  if (!d.mainName) errs.push([$('#mainName'), M.mainName]);
+  if (!okMobile(d.mainMobile)) errs.push([$('#mainMobile'), M.mobile]); else seen[d.mainMobile] = 1;
+  if (!d.address) errs.push([$('#address'), M.address]);
+  if (!okDob(d.mainDob)) errs.push([$('#mainDob'), M.dob]);
+  const cs = cards();
+  d.members.forEach(m => {
+    const c = cs[m.idx];
+    if (!m.name) errs.push([val(c, 'name'), M.name]);
+    if (!m.rel) errs.push([val(c, 'rel'), M.rel]);
+    else if (m.rel === OTHER && !m.relOther) errs.push([val(c, 'relOther'), M.relOther]);
+    if (!okDob(m.dob)) errs.push([val(c, 'dob'), M.dob]);
+    if (m.mobile) {
+      if (!okMobile(m.mobile)) errs.push([val(c, 'mobile'), M.mobile]);
+      else if (seen[m.mobile]) errs.push([val(c, 'mobile'), M.dupSame]);
+      else seen[m.mobile] = 1;
     }
-    SpreadsheetApp.flush();
-    sh = findSheet_(ss, SHEET_NAME) || sh;
-  }
-  ensureHeaders_(sh, 0); // also fills in any missing headers on an empty or older tab
-  sh.setFrozenRows(1);
-  return sh;
-}
-
-function keySheet_() {
-  const ss = getSs_();
-  let sh = findSheet_(ss, KEY_SHEET);
-  if (!sh) {
-    try { sh = ss.insertSheet(KEY_SHEET); } catch (err) {
-      throw new Error('Could not create the tab. Create a tab named "' + KEY_SHEET + '" manually in the Sheet, then run setup again.' + tabsNote_(ss));
-    }
-    SpreadsheetApp.flush();
-    sh = findSheet_(ss, KEY_SHEET) || sh;
-  }
-  if (!String(sh.getRange(1, 1).getValue())) {
-    sh.getRange(1, 1, sh.getMaxRows(), 4).setNumberFormat('@');
-    sh.getRange(1, 1, 1, 4).setValues([['Key', 'Registration ID', 'Main Name', 'Member Count']]);
-    try { sh.hideSheet(); } catch (err) { /* optional */ }
-  }
-  return sh;
-}
-
-function headersFor_(n) {
-  const h = BASE.slice();
-  for (let k = 1; k <= n; k++) {
-    ['Name', 'Relationship', 'Mobile', 'Profession', 'Blood Group', 'Date of Birth'].forEach(t => h.push('Other Member ' + k + ' ' + t));
-  }
-  return h;
-}
-
-/** Adds missing headers (by name) at the end only; never touches existing columns or data. */
-function ensureHeaders_(sh, n) {
-  const lc = sh.getLastColumn();
-  const have = lc ? sh.getRange(1, 1, 1, lc).getValues()[0].map(String) : [];
-  const missing = headersFor_(n).filter(h => have.indexOf(h) < 0);
-  if (!missing.length) return;
-  const total = lc + missing.length;
-  if (sh.getMaxColumns() < total) sh.insertColumnsAfter(sh.getMaxColumns(), total - sh.getMaxColumns());
-  sh.getRange(1, lc + 1, sh.getMaxRows(), missing.length).setNumberFormat('@');
-  sh.getRange(1, lc + 1, 1, missing.length).setValues([missing]).setFontWeight('bold').setBackground('#F3E7C4');
-}
-
-function existingMobiles_(sh) {
-  const set = {};
-  const lr = sh.getLastRow(), lc = sh.getLastColumn();
-  if (lr < 2) return set;
-  const cols = [];
-  sh.getRange(1, 1, 1, lc).getValues()[0].forEach((h, i) => { if (/Mobile$/.test(h)) cols.push(i); });
-  sh.getRange(2, 1, lr - 1, lc).getValues().forEach(r => cols.forEach(i => {
-    const n = norm_(r[i]);
-    if (n) set[n] = true;
-  }));
-  return set;
-}
-
-// ---------- main logic (runs inside the lock) ----------
-function register_(d) {
-  const v = validate_(d || {});
-  if (v.errors.length) return { ok: false, code: 'VALIDATION', message: MSG.fix, errors: v.errors };
-
-  // Idempotency: a repeated submission returns the original result.
-  const key = clean_(d.submissionId, 120);
-  const ks = keySheet_();
-  if (key && ks.getLastRow() > 1) {
-    const rows = ks.getRange(2, 1, ks.getLastRow() - 1, 4).getValues();
-    for (let i = 0; i < rows.length; i++) {
-      if (rows[i][0] === key) {
-        return { ok: true, registrationId: rows[i][1], mainName: rows[i][2],
-          memberCount: Number(rows[i][3]), repeated: true };
-      }
-    }
-  }
-
-  const sh = getSheet_();
-  const existing = existingMobiles_(sh);
-  const errs = [];
-  if (existing[v.main.mobile]) errs.push({ field: 'mainMobile', message: MSG.dup });
-  v.members.forEach(m => {
-    if (m.mobile && existing[m.mobile]) errs.push({ field: 'm' + m.idx + '.mobile', message: MSG.dup });
   });
-  if (errs.length) return { ok: false, code: 'DUPLICATE', message: MSG.fix, errors: errs };
-
-  ensureHeaders_(sh, v.members.length);
-  const props = PropertiesService.getScriptProperties();
-  const num = Math.max(Number(props.getProperty('regCounter') || 0), sh.getLastRow() - 1) + 1;
-  const id = 'REG' + ('0000' + num).slice(-4);
-  const vals = {
-    'Registration ID': id,
-    'Registration Date & Time': Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm:ss'),
-    'Main Family Member Name': safe_(v.main.name),
-    'Main Family Member Mobile': v.main.mobile,
-    'Family Address': safe_(v.main.address),
-    'Main Family Member Profession': safe_(v.main.profession),
-    'Main Family Member Blood Group': v.main.blood,
-    'Main Family Member Date of Birth': v.main.dob || '',
-    'Privacy Consent': 'Yes (Notice ' + NOTICE_VERSION + ')'
-  };
-  v.members.forEach((m, i) => {
-    const p = 'Other Member ' + (i + 1) + ' ';
-    vals[p + 'Name'] = safe_(m.name);
-    vals[p + 'Relationship'] = safe_(m.rel);
-    vals[p + 'Mobile'] = m.mobile;
-    vals[p + 'Profession'] = safe_(m.profession);
-    vals[p + 'Blood Group'] = m.blood;
-    vals[p + 'Date of Birth'] = m.dob;
-  });
-  const lc = sh.getLastColumn();
-  const hdr = sh.getRange(1, 1, 1, lc).getValues()[0].map(String);
-  const row = hdr.map(h => (vals[h] !== undefined ? vals[h] : ''));
-
-  const target = sh.getRange(sh.getLastRow() + 1, 1, 1, lc);
-  target.setNumberFormat('@').setValues([row]);
-  props.setProperty('regCounter', String(num));
-  if (key) ks.appendRow([key, id, safe_(v.main.name), v.members.length + 1]);
-  SpreadsheetApp.flush();
-  return { ok: true, registrationId: id, mainName: v.main.name, memberCount: v.members.length + 1 };
+  if (!d.consent) errs.push([$('#consent'), M.consent]);
+  if (!d.familyConsent) errs.push([$('#familyConsent'), M.consent]);
+  return { d, errs };
 }
 
-/** Optional: run from the editor to exercise validation/normalization without writing. */
-function selfTest() {
-  console.log(norm_('+91 98765-43210'), norm_('09876543210'), norm_('919876543210'));
-  console.log(JSON.stringify(validate_({ mainName: ' ', mainMobile: '123', address: '', members: [{ idx: 0, rel: OTHER }] }).errors));
+function show(errs){
+  errs.forEach(([el, msg]) => setErr(el, msg));
+  const first = errs.map(e => e[0]).sort((a, b) => a.compareDocumentPosition(b) & 2 ? 1 : -1)[0];
+  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus({ preventScroll: true }); }
+}
+function elFor(field){
+  if (['mainName', 'mainMobile', 'address', 'mainDob', 'consent', 'familyConsent'].includes(field)) return $('#' + field);
+  const m = /^m(\d+)\.(\w+)$/.exec(field);
+  const c = m && cards()[+m[1]];
+  return c ? val(c, m[2]) : null;
+}
+function setBusy(b){
+  busy = b; const s = $('#submit'); s.disabled = b; $('#clear').disabled = b; $('#add').disabled = b;
+  s.innerHTML = b ? '<span class="spin"></span>સબમિટ થઈ રહ્યું છે…' : 'નોંધણી સબમિટ કરો';
 }
 
-/**
- * Deletion request: type the Registration ID below, save, then Run once from the editor.
- * Removes that family's row (and its retry key), which also frees their mobile numbers.
- */
-function deleteRegistration() {
-  const REG_ID = ''; // e.g. 'REG0012'
-  if (!REG_ID) throw new Error('Set REG_ID at the top of deleteRegistration() first.');
-  const lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy) return;
+  clrAll();
+  const { d, errs } = validate();
+  if (errs.length) { show(errs); toast(M.fix, true); return; }
+  if (!/^https:\/\//.test(API_URL)) { toast(M.cfg, true); return; }
+  setBusy(true);
+  const body = JSON.stringify({ ...d, submissionId: sid + '-' + hash(JSON.stringify(d)) });
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
   try {
-    const removeRows = (sh, col) => {
-      let n = 0;
-      const lr = sh.getLastRow();
-      if (lr < 2) return 0;
-      const ids = sh.getRange(2, col, lr - 1, 1).getValues();
-      for (let i = ids.length - 1; i >= 0; i--) {
-        if (String(ids[i][0]) === REG_ID) { sh.deleteRow(i + 2); n++; }
-      }
-      return n;
-    };
-    const a = removeRows(getSheet_(), 1);
-    const b = removeRows(keySheet_(), 2);
-    console.log('Deleted ' + a + ' registration row(s) and ' + b + ' retry key(s) for ' + REG_ID);
-  } finally {
-    lock.releaseLock();
-  }
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, signal: ctl.signal });
+    const j = await r.json();
+    if (j.ok) return success(j);
+    const mapped = (j.errors || []).map(x => [elFor(x.field), x.message]).filter(x => x[0]);
+    if (mapped.length) show(mapped);
+    toast(mapped.length ? M.fix : (j.message || M.net), true);
+  } catch (err) {
+    toast(M.net, true);
+  } finally { clearTimeout(t); setBusy(false); }
+});
+
+function success(j){
+  $('#dId').textContent = j.registrationId;
+  $('#dName').textContent = j.mainName;
+  $('#dCount').textContent = j.memberCount;
+  $('#formWrap').hidden = true; $('#done').hidden = false;
+  resetForm(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('નોંધણી સફળ રહી. આભાર!');
 }
+function resetForm(){
+  $('#form').reset(); membersEl.innerHTML = ''; clrAll();
+  addMember(); addMember(); sid = uid(); refresh();
+}
+$('#again').onclick = () => { $('#done').hidden = true; $('#formWrap').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' }); $('#mainName').focus(); };
+$('#clear').onclick = () => $('#dlg').showModal();
+$('#dNo').onclick = () => $('#dlg').close();
+$('#dYes').onclick = () => { $('#dlg').close(); resetForm(); toast('ફોર્મ સાફ થયું.'); };
+
+addMember(); addMember();
+</script>
+</body>
+</html>
